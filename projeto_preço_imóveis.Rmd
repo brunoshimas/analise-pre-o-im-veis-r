@@ -1,0 +1,104 @@
+---
+title: "Análise de Preço de Imóveis"
+output: html_document
+date: "2026-03-24"
+---
+
+## Objetivo
+Analisar os fatores que influenciam o preço de imóveis, utilizando técnicas de análise exploratória e modelagem estatística.
+
+
+## Carregamento de bibliotecas
+```{r}
+library(tidyverse)
+```
+
+
+## Carregamento dos dados
+```{r}
+dados <- read.csv("https://raw.githubusercontent.com/ageron/handson-ml/master/datasets/housing/housing.csv")
+```
+O conjunto de dados contém informações sobre imóveis, incluindo renda da região, número de quartos, idade das casas e localização.
+
+```{r}
+glimpse(dados)
+summary(dados)
+```
+
+
+## Limpeza e manipulação
+```{r}
+dados <- dados %>%
+  drop_na()
+
+dados <- dados %>%
+  mutate(preco_por_quarto = median_house_value / total_rooms)
+```
+Foram removidos valores ausentes para garantir a qualidade das análises.
+
+Criamos uma nova variável representando o preço médio por quarto, permitindo uma análise mais detalhada da relação entre valor do imóvel e sua estrutura.
+
+
+## Filtragem
+```{r}
+dados_filtrado <- dados %>%
+  filter(median_house_value < 500000)
+```
+Foram removidos valores extremos associados ao limite superior do dataset, a fim de evitar distorções na análise.
+
+
+## Análise gráfica
+```{r}
+ggplot(dados_filtrado, aes(x = median_income, y = median_house_value)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Relação entre renda e preço dos imóveis",
+    x = "Renda média",
+    y = "Preço do imóvel"
+  ) +
+  theme_minimal()
+```
+Observa-se uma relação positiva clara entre a renda média da região e o preço dos imóveis.
+
+```{r}
+ggplot(dados_filtrado, aes(x = ocean_proximity, y = median_house_value)) +
+  geom_boxplot() +
+  labs(
+    title = "Distribuição de preços por proximidade do oceano",
+    x = "Localização",
+    y = "Preço do imóvel"
+  ) +
+  theme_minimal()
+```
+Como pode-se observar no boxplot acima, imóveis localizados nas proximidades do oceano tendem a apresentar valores mais elevados, enquanto os imóveis localizados no interior do continente apresentam menores valores.
+
+
+## Correlação
+```{r}
+cor(dados_filtrado$median_income, dados_filtrado$median_house_value)
+```
+A correlação observada reforça a existência de uma relação positiva significativa entre a renda média e o preço dos imóveis.
+
+
+## Modelo
+```{r}
+modelo <- lm(median_house_value ~ median_income + total_rooms + housing_median_age, data = dados_filtrado)
+
+summary(modelo)
+```
+O modelo de regressão linear foi utilizado para avaliar o impacto das variáveis explicativas sobre o preço dos imóveis.
+
+Observa-se que a renda média da região possui o maior coeficiente, indicando forte influência positiva sobre o preço. As variáveis número de quartos e idade dos imóveis também apresentam impacto positivo e significativo.
+
+O modelo apresentou um poder explicativo moderado (R² ≈ 0,46), indicando que parte da variabilidade dos preços ainda não é capturada pelas variáveis analisadas.
+
+
+## Conclusão
+A análise dos dados permitiu identificar padrões relevantes no mercado imobiliário, evidenciando que fatores socioeconômicos, como a renda média da região, desempenham papel central na formação dos preços.
+
+Além disso, características estruturais dos imóveis também contribuem para a variação dos valores, ainda que com menor impacto.
+
+Os resultados indicam que o preço dos imóveis é influenciado por múltiplos fatores, sugerindo a necessidade de considerar variáveis adicionais em análises futuras para uma compreensão mais completa.
+
+De forma geral, o estudo demonstra como técnicas de análise de dados podem ser utilizadas para extrair insights relevantes e apoiar a tomada de decisão.
